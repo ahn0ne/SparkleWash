@@ -1,0 +1,33 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Database backups and exports
+*.sql
+*.sql.gz
+*.dump
+
+# Logs
+*.log
+logs/
+
+# Dependencies
+**/vendor/
+**/node_modules/
+
+# Build output
+**/dist/
+**/public/build/
+**/public/hot
+
+# Local caches and temporary files
+**/.phpunit.cache/
+**/.phpunit.result.cache
+**/.vite/
+.DS_Store
+Thumbs.db
+
+# IDE settings
+.idea/
+.vscode/
