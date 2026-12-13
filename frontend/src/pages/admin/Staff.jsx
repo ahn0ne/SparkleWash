@@ -22,6 +22,7 @@ export default function Staff() {
   const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
   const [toDelete, setToDelete] = useState(null);
+  const [toToggleStatus, setToToggleStatus] = useState(null);
   const [busy, setBusy] = useState(false);
 
   const load = (term = q) =>
@@ -89,6 +90,23 @@ export default function Staff() {
         setError(err.message);
       }
     } finally {
+      setBusy(false);
+    }
+  }
+
+  async function toggleStatus() {
+    if (!toToggleStatus) return;
+    setBusy(true);
+
+    const action = toToggleStatus.is_active ? 'deactivate' : 'reactivate';
+    try {
+      await api(`/admin/staff/${toToggleStatus.user_id}/${action}`, { method: 'PATCH' });
+      setError('');
+      await load();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setToToggleStatus(null);
       setBusy(false);
     }
   }
@@ -167,6 +185,7 @@ export default function Staff() {
                   <th>Name</th>
                   <th>Email</th>
                   <th>Phone</th>
+                  <th>Status</th>
                   <th></th>
                 </tr>
               </thead>
@@ -193,10 +212,21 @@ export default function Staff() {
                         <span>{member.phone || '—'}</span>
                       </span>
                     </td>
+                    <td>
+                      <span className={`badge ${member.is_active ? 'badge-completed' : 'badge-cancelled'}`}>
+                        {member.is_active ? 'Active' : 'Inactive'}
+                      </span>
+                    </td>
                     <td className="row-actions">
                       <div className="action-group">
                         <button className="btn btn-light btn-sm" onClick={() => openEdit(member)}>
                           Edit
+                        </button>
+                        <button
+                          className={`btn btn-sm ${member.is_active ? 'btn-outline-danger' : 'btn-light'}`}
+                          onClick={() => setToToggleStatus(member)}
+                        >
+                          {member.is_active ? 'Deactivate' : 'Reactivate'}
                         </button>
                         <button className="btn btn-danger btn-sm" onClick={() => setToDelete(member)}>
                           Delete
@@ -301,6 +331,23 @@ export default function Staff() {
           </form>
         </div>
       )}
+
+      <ConfirmDialog
+        open={!!toToggleStatus}
+        danger={Boolean(toToggleStatus?.is_active)}
+        busy={busy}
+        title={toToggleStatus?.is_active ? 'Deactivate this staff account?' : 'Reactivate this staff account?'}
+        message={
+          toToggleStatus
+            ? toToggleStatus.is_active
+              ? `${toToggleStatus.full_name} will be signed out immediately and will not be able to log in until reactivated.`
+              : `${toToggleStatus.full_name} will be able to log in and access their account again.`
+            : ''
+        }
+        confirmText={toToggleStatus?.is_active ? 'Deactivate' : 'Reactivate'}
+        onConfirm={toggleStatus}
+        onCancel={() => setToToggleStatus(null)}
+      />
 
       <ConfirmDialog
         open={!!toDelete}

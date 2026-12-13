@@ -19,8 +19,8 @@ Route::middleware('throttle:20,1')->group(function () {
 // Public services for the landing page
 Route::get('/services', [ServiceController::class, 'index']);
 
-// Everything below requires a valid login token
-Route::middleware('auth:sanctum')->group(function () {
+// Everything below requires a valid login token and an active account
+Route::middleware(['auth:sanctum', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
@@ -50,11 +50,15 @@ Route::middleware('auth:sanctum')->group(function () {
 
         Route::get('/customers', [CustomerController::class, 'index']);
         Route::put('/customers/{user}', [CustomerController::class, 'update']);
+        Route::patch('/customers/{user}/deactivate', [CustomerController::class, 'deactivate']);
+        Route::patch('/customers/{user}/reactivate', [CustomerController::class, 'reactivate']);
         Route::delete('/customers/{user}', [CustomerController::class, 'destroy']);
 
         Route::get('/staff', [StaffController::class, 'index']);
         Route::post('/staff', [StaffController::class, 'store']);
         Route::put('/staff/{user}', [StaffController::class, 'update']);
+        Route::patch('/staff/{user}/deactivate', [StaffController::class, 'deactivate']);
+        Route::patch('/staff/{user}/reactivate', [StaffController::class, 'reactivate']);
         Route::delete('/staff/{user}', [StaffController::class, 'destroy']);
     });
 

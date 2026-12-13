@@ -28,15 +28,20 @@ class User extends Authenticatable
 
     public $timestamps = false;
 
+    protected $attributes = [
+        'is_active' => true,
+    ];
+
     protected $fillable = [
-    'full_name',
-    'first_name',
-    'middle_name',
-    'last_name',
-    'email',
-    'password',
-    'phone',
-    'role',
+        'full_name',
+        'first_name',
+        'middle_name',
+        'last_name',
+        'email',
+        'password',
+        'phone',
+        'role',
+        'is_active',
     ];
 
     protected $hidden = [
@@ -47,7 +52,13 @@ class User extends Authenticatable
     {
         return [
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
+    }
+
+    public function isActive(): bool
+    {
+        return (bool) $this->is_active;
     }
 
     public function isAdmin(): bool

@@ -60,6 +60,12 @@ class AuthController extends Controller
             ], 422);
         }
 
+        if (! $user->isActive()) {
+            return response()->json([
+                'message' => 'Your account has been deactivated. Please contact an administrator.',
+            ], 403);
+        }
+
         return response()->json([
             'user' => $user,
             'token' => $user->createToken('auth')->plainTextToken,

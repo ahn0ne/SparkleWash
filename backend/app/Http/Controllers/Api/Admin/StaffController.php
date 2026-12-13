@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\UserStatusService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -102,6 +103,40 @@ class StaffController extends Controller
         }
 
         return $user->loadCount('appointments');
+    }
+
+    /**
+     * Deactivate a staff account and revoke its tokens.
+     */
+    public function deactivate(Request $request, User $user, UserStatusService $statusService)
+    {
+        abort_if(
+            $request->user()->user_id === $user->user_id,
+            403,
+            'You cannot deactivate your own account.'
+        );
+
+        abort_if(
+            ! $user->isStaff(),
+            403,
+            'Only staff accounts can be deactivated here.'
+        );
+
+        return $statusService->deactivate($request->user(), $user);
+    }
+
+    /**
+     * Reactivate a staff account.
+     */
+    public function reactivate(User $user, UserStatusService $statusService)
+    {
+        abort_if(
+            ! $user->isStaff(),
+            403,
+            'Only staff accounts can be reactivated here.'
+        );
+
+        return $statusService->reactivate($user);
     }
 
     /**

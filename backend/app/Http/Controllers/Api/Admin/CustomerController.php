@@ -4,6 +4,7 @@
 
     use App\Http\Controllers\Controller;
     use App\Models\User;
+    use App\Services\UserStatusService;
     use Illuminate\Http\Request;
     use Illuminate\Validation\Rule;
 
@@ -66,6 +67,36 @@
             return $user->loadCount('appointments');
         }
 
+
+        // Deactivate a customer account and revoke its tokens
+        public function deactivate(Request $request, User $user, UserStatusService $statusService)
+        {
+            abort_if(
+                $request->user()->user_id === $user->user_id,
+                403,
+                'You cannot deactivate your own account.'
+            );
+
+            abort_if(
+                ! $user->isCustomer(),
+                403,
+                'Only customer accounts can be deactivated here.'
+            );
+
+            return $statusService->deactivate($request->user(), $user);
+        }
+
+        // Reactivate a customer account
+        public function reactivate(User $user, UserStatusService $statusService)
+        {
+            abort_if(
+                ! $user->isCustomer(),
+                403,
+                'Only customer accounts can be reactivated here.'
+            );
+
+            return $statusService->reactivate($user);
+        }
 
         // Delete customer only if they have no appointments
         public function destroy(User $user)
